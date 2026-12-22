@@ -1,6 +1,9 @@
 import { getApp } from '../../../server/runtime.ts';
 
 export const runtime = 'nodejs';
+// Hands the API the real request. Otherwise Next.js wraps it in a Proxy, which can't be copied on Node 24. Requests that
+// arrive on Vercel without a content-length, such as claiming or removing a gift, would then fail with a 500.
+export const dynamic = 'force-dynamic';
 
 const handler = async (request: Request) => {
   try {

@@ -38,8 +38,11 @@ export function createApp(db: Db, config: Config, mailer: Mailer) {
 
   api.onError((error, c) => {
     if (error instanceof HTTPException) return c.json({ error: error.message }, error.status);
-    console.error(error);
-    return c.json({ error: 'Something went wrong on our side. Please try again.' }, 500);
+    // The code says what kind of failure it was, such as a database error number, and nothing about people or gifts.
+    const { code } = error as { code?: unknown };
+    const reference = typeof code === 'string' && /^\w{1,40}$/.test(code) ? code : error.name;
+    console.error(`${c.req.method} ${c.req.path} failed (${reference}):`, error);
+    return c.json({ error: `Something went wrong on our side. Please try again. (Code: ${reference})` }, 500);
   });
   return { api, getMe: auth.getMe };
 }

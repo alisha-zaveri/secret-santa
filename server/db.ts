@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import type { PoolClient } from 'pg';
 import type { Config } from './config.ts';
 import { CREDENTIALS, SCHEMA } from './schema.ts';
 
@@ -15,32 +16,83 @@ export interface Db extends Queryable {
   close(): Promise<void>;
 }
 
+const MAX_CONNECTIONS = 10;
+
+/** True when the connection itself failed, rather than the statement. */
+function isLost(error: unknown) {
+  const { code = '', message = '' } = error as { code?: string; message?: string };
+  return /^(57P0[1-3]|08...|ECONNRESET|EPIPE)$/.test(code) || /^(Connection terminated|Client has encountered a connection error)/.test(message);
+}
+
 /** Any Postgres server, such as Neon on Vercel. */
 export async function openPostgres(url: string): Promise<Db> {
   const { default: pg } = await import('pg');
   const { attachDatabasePool } = await import('@vercel/functions');
-  const pool = new pg.Pool({ connectionString: url, max: 10, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10_000 });
+  const pool = new pg.Pool({ connectionString: url, max: MAX_CONNECTIONS, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10_000 });
   // An idle connection can drop at any time. Without a listener that would crash the process.
   pool.on('error', (error) => console.error('Idle database connection failed:', error.message));
   attachDatabasePool(pool);
-  return {
-    query: async <T>(text: string, params?: unknown[]) => (await pool.query(text, params)).rows as T[],
-    async tx(fn) {
+
+  /**
+   * Takes a connection and runs a first statement that is safe to repeat. Vercel pauses the app between requests and Neon
+   * closes connections meanwhile, so a pooled one can turn out to be dead. Those are thrown away and the next one is tried.
+   */
+  async function checkOut(text: string, params?: unknown[]) {
+    for (let attempt = 0; ; attempt++) {
       const client = await pool.connect();
-      let broken: Error | undefined;
+      client.on('error', ignore);
       try {
-        await client.query('BEGIN');
+        const { rows } = await client.query(text, params);
+        return { client, rows };
+      } catch (error) {
+        giveBack(client, isLost(error));
+        if (!isLost(error) || attempt > MAX_CONNECTIONS) throw error;
+      }
+    }
+  }
+  /** Without this listener, a connection that drops while in use would crash the process. The query itself reports the error. */
+  const ignore = () => {};
+  const giveBack = (client: PoolClient, discard: boolean) => {
+    // A discarded one may still emit an error while it closes, so it keeps the listener.
+    if (!discard) client.off('error', ignore);
+    client.release(discard);
+  };
+
+  async function write<T>(run: (client: PoolClient) => Promise<T>) {
+    const { client } = await checkOut('SELECT 1');
+    let lost = false;
+    try {
+      return await run(client);
+    } catch (error) {
+      lost = isLost(error);
+      throw error;
+    } finally {
+      giveBack(client, lost);
+    }
+  }
+
+  return {
+    async query<T>(text: string, params?: unknown[]) {
+      if (!/^\s*SELECT\b/i.test(text)) return write(async (client) => (await client.query(text, params)).rows as T[]);
+      const { client, rows } = await checkOut(text, params);
+      giveBack(client, false);
+      return rows as T[];
+    },
+    async tx(fn) {
+      const { client } = await checkOut('BEGIN');
+      let broken = false;
+      try {
         const result = await fn({ query: async <T>(text: string, params?: unknown[]) => (await client.query(text, params)).rows as T[] });
         await client.query('COMMIT');
         return result;
       } catch (error) {
-        await client.query('ROLLBACK').catch((e: Error) => (broken = e));
+        await client.query('ROLLBACK').catch(() => (broken = true));
         throw error;
       } finally {
-        client.release(broken);
+        giveBack(client, broken);
       }
     },
-    exec: async (text) => void (await pool.query(text)),
+    exec: (text) => write(async (client) => void (await client.query(text))),
     close: () => pool.end(),
   };
 }

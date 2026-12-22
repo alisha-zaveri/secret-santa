@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { after, before, beforeEach, test } from 'node:test';
 import sharp from 'sharp';
 import type { AdminItem, Gift, MyItem, Participant } from '../shared/types.ts';
@@ -468,6 +469,28 @@ test('the mail server is found from the address, and refusals are explained', ()
   assert.match(why('550 5.7.30 Basic authentication is not supported for Client Submission.'), /exempt/);
   assert.match(why('535 5.7.3 Authentication unsuccessful'), /app password/);
   assert.ok(!why('535 5.7.3 Authentication unsuccessful').includes(email!.password));
+});
+
+test('dropped database connections do not reach the user', { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  const [ann, bob] = [await signIn('ann@acme.com'), await signIn('bob@acme.com')];
+  await addItem(ann, 'Mug');
+  const { id } = await onlyGift(bob);
+  /** Closes every connection while this process is blocked, as when Vercel pauses it. */
+  const dropConnections = () =>
+    execFileSync('psql', [process.env.TEST_DATABASE_URL!, '-qc', 'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()'], { stdio: 'ignore' });
+  for (const action of ['claim', 'release', 'claim', 'purchase']) {
+    await Promise.all(Array.from({ length: 8 }, () => bob.call('/gifts')));
+    dropConnections();
+    assert.equal((await bob.call(`/gifts/${id}/${action}`, 'POST')).status, 200, action);
+  }
+  dropConnections();
+  assert.equal((await addItem(bob, 'Book')).status, 201);
+  await assert.rejects(db.tx(async (q) => {
+    await q.query(`UPDATE items SET name = 'Changed'`);
+    dropConnections();
+    await q.query('SELECT 1');
+  }));
+  assert.equal((await onlyGift(bob)).name, 'Mug', 'a half-finished change is not kept');
 });
 
 test('requests from another site are refused', async () => {
