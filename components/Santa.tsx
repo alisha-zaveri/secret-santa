@@ -98,17 +98,19 @@ const Reindeer = ({ x, nose = INK }: { x: number; nose?: string }) => (
 
 export function Sleigh() {
   return (
-    <svg className="sleigh" viewBox="0 0 330 100" aria-hidden="true">
-      <path d="M92 58C130 66 150 44 176 48M176 48c30 8 50-8 78-6" fill="none" stroke="#d9a94e" strokeWidth="2.500" />
-      <circle cx="26" cy="36" r="20" fill="#8c6a43" />
-      <path d="M18 18q8-8 16 0l-3 6H21z" fill="#745534" />
-      <svg x="32" y="-6" width="66" height="66" viewBox="0 0 220 220"><Santa mood="wave" /></svg>
-      <path d="M6 44c10 6 20 8 34 8h26c10 0 16-6 18-14 10 0 14 6 12 14-3 14-14 24-30 24H30C14 76 4 62 6 44z" fill={RED} />
-      <path d="M12 58c14 6 50 8 78 0" fill="none" stroke="#d9a94e" strokeWidth="3" strokeLinecap="round" />
-      <path d="M28 76v10M68 76v10M8 88h84c10 0 14-6 12-14" fill="none" stroke="#d9a94e" strokeWidth="4" strokeLinecap="round" />
-      <Reindeer x={128} />
-      <Reindeer x={228} nose="#e0303c" />
-    </svg>
+    <div className="sky" aria-hidden="true">
+      <svg className="sleigh" viewBox="0 0 330 100">
+        <path d="M92 58C130 66 150 44 176 48M176 48c30 8 50-8 78-6" fill="none" stroke="#d9a94e" strokeWidth="2.500" />
+        <circle cx="26" cy="36" r="20" fill="#8c6a43" />
+        <path d="M18 18q8-8 16 0l-3 6H21z" fill="#745534" />
+        <svg x="32" y="-6" width="66" height="66" viewBox="0 0 220 220"><Santa mood="wave" /></svg>
+        <path d="M6 44c10 6 20 8 34 8h26c10 0 16-6 18-14 10 0 14 6 12 14-3 14-14 24-30 24H30C14 76 4 62 6 44z" fill={RED} />
+        <path d="M12 58c14 6 50 8 78 0" fill="none" stroke="#d9a94e" strokeWidth="3" strokeLinecap="round" />
+        <path d="M28 76v10M68 76v10M8 88h84c10 0 14-6 12-14" fill="none" stroke="#d9a94e" strokeWidth="4" strokeLinecap="round" />
+        <Reindeer x={128} />
+        <Reindeer x={228} nose="#e0303c" />
+      </svg>
+    </div>
   );
 }
 

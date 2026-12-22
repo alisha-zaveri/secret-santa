@@ -31,22 +31,30 @@ const LOCKED = {
 function OwnGift({ item }: { item: MyItem }) {
   const [open, setOpen] = useState<'edit' | 'remove' | null>(null);
   const remove = useAction(() => api(`/wishlist/${item.id}`, { method: 'DELETE' }), { success: 'Removed from your wishlist.' });
+  const [details, setDetails] = useState(false);
   const close = () => setOpen(null);
+  const closeAll = () => { close(); setDetails(false); };
   return (
-    <GiftCard gift={item} note={item.status === 'available' ? undefined : LOCKED[item.status]}>
-      {item.status === 'available' && (
-        <>
-          <button className="button button-quiet" onClick={() => setOpen('edit')}><Icon name="edit" /> Edit</button>
-          <button className="button button-text" onClick={() => setOpen('remove')}>Remove</button>
-        </>
-      )}
-      {open === 'edit' && <ItemForm item={item} onClose={close} />}
+    <>
+      <GiftCard
+        gift={item}
+        note={item.status === 'available' ? undefined : LOCKED[item.status]}
+        open={details}
+        onOpenChange={setDetails}
+        actions={item.status === 'available' && (
+          <>
+            <button className="button button-quiet" onClick={() => setOpen('edit')}><Icon name="edit" /> Edit</button>
+            <button className="button button-text" onClick={() => setOpen('remove')}>Remove</button>
+          </>
+        )}
+      />
+      {open === 'edit' && <ItemForm item={item} onClose={closeAll} />}
       {open === 'remove' && (
-        <Confirm title="Remove this gift?" confirm="Remove gift" cancel="Keep it" danger busy={remove.isPending} onClose={close} onConfirm={() => remove.mutate(undefined, { onSettled: close })}>
+        <Confirm title="Remove this gift?" confirm="Remove gift" cancel="Keep it" danger busy={remove.isPending} onClose={close} onConfirm={() => remove.mutate(undefined, { onSettled: closeAll })}>
           <p><strong>{item.name}</strong> will come off the shelf. You can add something else in its place.</p>
         </Confirm>
       )}
-    </GiftCard>
+    </>
   );
 }
 

@@ -69,7 +69,7 @@ small { font-size: 0.85rem; color: var(--muted); }
 .page-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
 .page-head p { margin-top: 8px; color: var(--muted); max-width: 60ch; }
 .page > section { margin-top: 48px; }
-.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.section-head { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .stats { display: flex; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
 .stats > div { flex: 1; padding: 18px 24px; display: flex; flex-direction: column-reverse; }
 .stats > div + div { border-left: 2px dashed var(--line); }
@@ -77,21 +77,35 @@ small { font-size: 0.85rem; color: var(--muted); }
 .stats dd { font: 400 2.1rem/1.2 var(--display); font-variant-numeric: lining-nums; }
 
 /* Gift cards */
-.gift-grid, .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 24px; }
+.gift-grid, .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); grid-auto-rows: 1fr; gap: 24px; }
 .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 780px; }
-.gift { display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
+.gift { position: relative; display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
 .gift-available:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgb(60 40 10 / 0.08), 0 20px 36px -16px rgb(60 40 10 / 0.38); }
-.gift-art { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--cream-deep); }
+.gift-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--cream-deep); }
 .gift-art > img, .gift-art > .wrapping { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s, filter 0.3s; }
 .gift-available:hover .gift-art > :first-child { transform: scale(1.04); }
 .gift-claimed .gift-art > :first-child, .gift-purchased .gift-art > :first-child { filter: opacity(0.42); }
 .gift-art .status { position: absolute; left: 14px; bottom: 14px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
-.gift-body { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 18px 20px 20px; }
-.gift-body h3 { overflow-wrap: anywhere; }
+.gift-body { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 16px 20px 18px; }
+.gift-body h3 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gift-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; height: 3em; color: var(--muted); font-size: 0.95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.gift-links { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.read-more { flex: none; padding: 4px 0; border: 0; background: none; color: var(--berry); font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* Makes the whole card open the gift, underneath its own link and buttons. */
+.read-more::after { content: ''; position: absolute; inset: 0; cursor: pointer; }
+.gift-links .shop-link, .gift-actions > * { position: relative; z-index: 1; }
+.gift-links .shop-link { min-width: 0; align-self: center; }
+.gift-links .shop-link span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shop-link .icon { flex: none; }
+.gift-full { display: grid; justify-items: start; gap: 14px; }
+.gift-full-art { width: 100%; overflow: hidden; border-radius: 14px; background: var(--cream-deep); }
+.gift-full-art > * { display: block; width: 100%; max-height: 46dvh; object-fit: contain; }
+.gift-full .gift-description { font-size: 1rem; }
+.gift-full-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px -26px -26px; padding: 14px 26px 18px; background: var(--white); border-top: 1px solid var(--line); }
 .gift-description { color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; white-space: pre-line; }
 .shop-link { display: inline-flex; align-items: center; gap: 6px; align-self: start; max-width: 100%; font-size: 0.95rem; color: var(--fir); overflow-wrap: anywhere; }
 .gift-note { font-size: 0.95rem; font-weight: 600; color: var(--fir); }
-.gift-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+.gift-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; margin-top: auto; padding-top: 8px; }
 label.bought + .button-text { margin-left: -10px; }
 .bought { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .bought-done { cursor: default; }
@@ -128,6 +142,7 @@ label.bought + .button-text { margin-left: -10px; }
 
 /* Forms */
 input:not([type='checkbox'], [type='file']), select, textarea { width: 100%; min-height: 44px; padding: 9px 14px; border: 1.5px solid #cbbd9f; border-radius: 12px; background: #fff; }
+select { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317372b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px; }
 input::placeholder { color: #8b978f; }
 textarea { resize: vertical; display: block; }
 .field { display: block; margin-bottom: 18px; }
@@ -219,7 +234,7 @@ tbody tr:hover { background: #fdf8ee; }
 .bubble { position: relative; display: inline-block; padding: 12px 18px; border-radius: 18px; background: var(--white); color: var(--ink); font-weight: 500; }
 .bubble::after { content: ''; position: absolute; right: -9px; bottom: 16px; border: 10px solid transparent; border-left-color: var(--white); border-right: 0; }
 .santa-says { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin: 0 0 24px !important; padding: 32px 36px 0; border-radius: 26px; color: var(--cream); background: radial-gradient(circle, rgb(251 245 233 / 0.2) 2px, transparent 2.5px) 0 0 / 44px 44px, var(--berry); }
-.santa-says > div { padding-bottom: 34px; }
+.santa-says > div { min-width: 0; padding-bottom: 34px; }
 .santa-says .bubble { margin-top: 16px; max-width: 46ch; }
 .santa-button { flex: none; width: 210px; padding: 0; border: 0; background: radial-gradient(circle closest-side at 48% 52%, var(--gold) 98%, transparent); cursor: pointer; transform-origin: bottom; transition: transform 0.2s; }
 .santa-button:hover { transform: rotate(-3deg) scale(1.03); }
@@ -229,6 +244,8 @@ tbody tr:hover { background: #fdf8ee; }
 .gift-art > .santa-peek { position: absolute; right: 16px; bottom: 0; width: 92px; height: auto; transform: translateY(102%); transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.6, 1); }
 .gift:hover .santa-peek, .gift:focus-within .santa-peek { transform: translateY(6%); }
 .toast .santa-peek { width: 40px; flex: none; margin: 2px -2px 0 -6px; }
+/* As wide as the screen, and cuts off what flies past the edge. Otherwise phones widen the page to fit the sleigh. */
+.sky { position: absolute; top: 0; left: 0; right: 0; height: 280px; overflow: hidden; pointer-events: none; }
 .sleigh { position: absolute; top: 96px; left: 0; width: 250px; overflow: visible; pointer-events: none; animation: fly 13s linear 0.4s both; }
 .sleigh svg { overflow: visible; }
 @keyframes fly {
@@ -334,7 +351,7 @@ tbody tr:hover { background: #fdf8ee; }
   .welcome-scene { width: 230px; }
   .santa-says { padding: 24px 20px 0; gap: 8px; }
   .santa-says > div { padding-bottom: 24px; }
-  .santa-button { width: 130px; margin-right: -12px; }
+  .santa-button { width: min(130px, 32vw); margin-right: -12px; }
   .toasts { top: 84px; bottom: auto; }
   .rules { flex-direction: column; }
   .rules ol { padding: 6px 20px; }
