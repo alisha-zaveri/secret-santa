@@ -24,8 +24,8 @@ export function AddItemButton({ items }: { items: MyItem[] | undefined }) {
 }
 
 const LOCKED = {
-  claimed: 'Someone is getting this for you, so it can no longer be changed.',
-  purchased: 'Someone has bought this for you. Practise your surprised face!',
+  claimed: "Someone has their eye on this one. Santa's lips are sealed 🤫",
+  purchased: 'Something magical is on its way to someone. Could it be you? 🎁',
 };
 
 function OwnGift({ item }: { item: MyItem }) {

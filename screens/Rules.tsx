@@ -5,7 +5,7 @@ const RULES = [
   ['Add two wishlist items', 'Each one needs a photo, so your Santa knows what to look for.'],
   ["You can't buy what you added", 'Your own wishes are for someone else to pick.'],
   ["Claim the gift you're going to buy", 'Each person can claim only one gift, so choose the one you really want to buy.'],
-  ['Buy a gift worth at least ₹500', "Please don't go below that, so everyone gets something nice."],
+  ['Buy a gift worth at least ₹500', "Please don't go below that, so every gift is a nice one."],
   ["Once you've bought it, mark it as purchased", "Do this only after you've bought the gift, because it can't be undone."],
   ['Hope for the best!', "You might receive a gift from your wishlist, but there's no guarantee."],
 ] as const;

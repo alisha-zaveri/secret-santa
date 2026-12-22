@@ -29,6 +29,7 @@ interface GiftCardProps {
 
 /** A compact card, the same height for every gift. Pressing it opens the gift with everything that was cut short. */
 export function GiftCard({ gift, note, fresh, actions, open, onOpenChange }: GiftCardProps) {
+  const more = gift.description ? 'Read more' : 'View gift';
   return (
     <article className={`gift gift-${gift.status}${fresh ? ' gift-fresh' : ''}`}>
       <div className="gift-art">
@@ -36,14 +37,14 @@ export function GiftCard({ gift, note, fresh, actions, open, onOpenChange }: Gif
         {gift.status === 'available' && <Santa mood="peek" />}
         <StatusTag status={gift.status} />
       </div>
-      <div className="gift-body">
+      <div className={actions ? 'gift-body' : 'gift-body gift-body-roomy'}>
         <h3>{gift.name}</h3>
-        <p className={note ? 'gift-summary gift-note' : 'gift-summary'}>{note ?? gift.description}</p>
+        <p className={note ? 'gift-summary gift-note' : 'gift-summary'}>{note ?? (gift.description || 'No description added.')}</p>
         <div className="gift-links">
-          <button className="read-more" aria-label={`Read more about ${gift.name}`} onClick={() => onOpenChange(true)}>Read more</button>
+          <button className="read-more" aria-label={`${more}: ${gift.name}`} onClick={() => onOpenChange(true)}>{more}</button>
           {gift.url && <ShopLink url={gift.url} />}
         </div>
-        <div className="gift-actions">{actions}</div>
+        {actions && <div className="gift-actions">{actions}</div>}
       </div>
       {open && (
         <Dialog title={gift.name} onClose={() => onOpenChange(false)} wide>

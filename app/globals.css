@@ -104,6 +104,10 @@ small { font-size: 0.85rem; color: var(--muted); }
 .gift-full-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px -26px -26px; padding: 14px 26px 18px; background: var(--white); border-top: 1px solid var(--line); }
 .gift-description { color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; white-space: pre-line; }
 .shop-link { display: inline-flex; align-items: center; gap: 6px; align-self: start; max-width: 100%; font-size: 0.95rem; color: var(--fir); overflow-wrap: anywhere; }
+/* With no buttons, the text takes their space, so the card keeps its height without a gap at the bottom. */
+.gift-body-roomy .gift-summary { height: 6em; -webkit-line-clamp: 4; }
+.gift-body-roomy .gift-note { display: block; height: auto; min-height: 3em; }
+.gift-body-roomy .gift-links { margin-top: auto; padding-top: 12px; }
 .gift-note { font-size: 0.95rem; font-weight: 600; color: var(--fir); }
 .gift-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; margin-top: auto; padding-top: 8px; }
 label.bought + .button-text { margin-left: -10px; }
