@@ -73,6 +73,17 @@ export function Wrapping({ seed, paper }: { seed?: string; paper?: number }) {
   );
 }
 
+/** See-through wrap, ribbon and bow over a whole card. The card's gift-unwrapped class unties it, and taking the class away ties it again. */
+export const SheerWrap = () => (
+  <div className="sheer" aria-hidden="true">
+    <i className="sheer-left" />
+    <i className="sheer-right" />
+    <i className="sheer-across" />
+    <i className="sheer-down" />
+    <svg viewBox="-50 -32 100 80"><Bow color={INK.berry} /></svg>
+  </div>
+);
+
 /** Stack of presents for the sign-in page and empty states. */
 export function Presents() {
   const boxes = [

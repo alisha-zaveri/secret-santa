@@ -102,18 +102,19 @@ interface ConfirmProps {
   confirm: string;
   cancel?: string;
   danger?: boolean;
+  tone?: 'green' | 'yellow';
   busy?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export function Confirm({ title, children, confirm, cancel = 'Cancel', danger, busy, onConfirm, onClose }: ConfirmProps) {
+export function Confirm({ title, children, confirm, cancel = 'Cancel', danger, tone, busy, onConfirm, onClose }: ConfirmProps) {
   return (
     <Dialog title={title} onClose={onClose}>
       <div className="confirm-text">{children}</div>
       <div className="dialog-actions">
         <button className="button button-quiet" onClick={onClose}>{cancel}</button>
-        <button className={danger ? 'button button-danger' : 'button'} disabled={busy} onClick={onConfirm}>{confirm}</button>
+        <button className={danger ? 'button button-danger' : tone ? `button button-${tone}` : 'button'} disabled={busy} onClick={onConfirm}>{confirm}</button>
       </div>
     </Dialog>
   );

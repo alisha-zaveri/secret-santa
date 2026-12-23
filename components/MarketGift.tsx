@@ -6,6 +6,7 @@ import { api } from '../lib/api.ts';
 import { useAction } from '../lib/hooks.ts';
 import { useCelebrate } from './Celebration.tsx';
 import { GiftCard } from './GiftCard.tsx';
+import { Icon } from './Icon.tsx';
 import { SantaBadge } from './Santa.tsx';
 import { Confirm } from './ui.tsx';
 
@@ -34,14 +35,11 @@ export function MarketGift({ gift, canClaim }: { gift: Gift; canClaim: boolean }
   const bought = gift.status === 'purchased';
 
   const actions = gift.status === 'available' ? (
-    <button className="button" disabled={!canClaim} title={canClaim ? undefined : 'You already have a gift to buy'} onClick={() => setAsking('claim')}>Claim gift</button>
-  ) : gift.claimedByMe ? (
+    <button className="button button-green" disabled={!canClaim} title={canClaim ? undefined : 'You already have a gift to buy'} onClick={() => setAsking('claim')}>Claim gift</button>
+  ) : gift.claimedByMe && !bought ? (
     <>
-      <label className={bought ? 'bought bought-done' : 'bought'}>
-        <input type="checkbox" checked={bought} disabled={bought} onChange={() => setAsking('purchase')} />
-        I've purchased this gift!
-      </label>
-      {!bought && <button className="button button-text" onClick={() => setAsking('release')}>Release</button>}
+      <button className="button button-green" onClick={() => setAsking('purchase')}><Icon name="check" /> I've purchased it</button>
+      <button className="button button-yellow" onClick={() => setAsking('release')}>Release</button>
     </>
   ) : null;
 
@@ -56,21 +54,21 @@ export function MarketGift({ gift, canClaim }: { gift: Gift; canClaim: boolean }
         onOpenChange={setOpen}
       />
       {asking === 'claim' && (
-        <Confirm title="Claim this gift?" confirm="Claim gift" busy={claim.isPending} onClose={close} onConfirm={() => claim.mutate(undefined, { onError: closeAll })}>
+        <Confirm title="Claim this gift?" confirm="Claim gift" tone="green" busy={claim.isPending} onClose={close} onConfirm={() => claim.mutate(undefined, { onError: closeAll })}>
           <SantaBadge mood="shh" />
           <p>You can claim one gift, so be sure <strong>{gift.name}</strong> is the one you want to buy.</p>
           <p>It comes off the shelf for everyone else straight away. Only the organiser will know it was you, and they know who it's for, so check with them about handing it over.</p>
         </Confirm>
       )}
       {asking === 'purchase' && (
-        <Confirm title="Are you sure you've purchased it?" confirm="Yes, I've purchased it" cancel="Not yet" busy={purchase.isPending} onClose={close} onConfirm={() => purchase.mutate(undefined, { onError: closeAll })}>
+        <Confirm title="Are you sure you've purchased it?" confirm="Yes, I've purchased it" cancel="Not yet" tone="green" busy={purchase.isPending} onClose={close} onConfirm={() => purchase.mutate(undefined, { onError: closeAll })}>
           <SantaBadge mood="wave" />
           <p>Santa is about to tick <strong>{gift.name}</strong> off his list, in ink.</p>
           <p><strong>You can't undo this.</strong> Only confirm once you have really bought the gift.</p>
         </Confirm>
       )}
       {asking === 'release' && (
-        <Confirm title="Release this gift?" confirm="Release claim" cancel="Keep it" busy={release.isPending} onClose={close} onConfirm={() => release.mutate(undefined, { onError: closeAll })}>
+        <Confirm title="Release this gift?" confirm="Release claim" cancel="Keep it" tone="yellow" busy={release.isPending} onClose={close} onConfirm={() => release.mutate(undefined, { onError: closeAll })}>
           <p><strong>{gift.name}</strong> will be available for anyone to claim.</p>
         </Confirm>
       )}

@@ -48,6 +48,9 @@ small { font-size: 0.85rem; color: var(--muted); }
 .button-text:hover:not(:disabled) { background: none; color: var(--berry); text-decoration: underline; }
 .button-text:disabled { background: none; }
 .button-danger { background: var(--berry-deep); }
+.button-green:not(:disabled), .button-green:hover:not(:disabled) { background: linear-gradient(135deg, #2f8052, #155a38); box-shadow: 0 6px 14px -6px rgb(21 90 56 / 0.7); }
+.button-yellow:not(:disabled), .button-yellow:hover:not(:disabled) { background: linear-gradient(135deg, #ffd873, #f0aa32); color: #3d2a04; box-shadow: 0 6px 14px -6px rgb(190 125 20 / 0.7); }
+.button-green:hover:not(:disabled), .button-yellow:hover:not(:disabled) { filter: brightness(1.08); }
 .button-wide { width: 100%; }
 .icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: none; }
 .icon-button:hover { background: rgb(128 128 128 / 0.16); }
@@ -84,7 +87,7 @@ small { font-size: 0.85rem; color: var(--muted); }
 .gift-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--cream-deep); }
 .gift-art > img, .gift-art > .wrapping { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s, filter 0.3s; }
 .gift-available:hover .gift-art > :first-child { transform: scale(1.04); }
-.gift-claimed .gift-art > :first-child, .gift-purchased .gift-art > :first-child { filter: opacity(0.42); }
+.gift-claimed .gift-art > :first-child { filter: opacity(0.42); }
 .gift-art .status { position: absolute; left: 14px; bottom: 14px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
 .gift-body { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 16px 20px 18px; }
 .gift-body h3 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -104,21 +107,46 @@ small { font-size: 0.85rem; color: var(--muted); }
 .gift-full-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px -26px -26px; padding: 14px 26px 18px; background: var(--white); border-top: 1px solid var(--line); }
 .gift-description { color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; white-space: pre-line; }
 .shop-link { display: inline-flex; align-items: center; gap: 6px; align-self: start; max-width: 100%; font-size: 0.95rem; color: var(--fir); overflow-wrap: anywhere; }
-/* With no buttons, the text takes their space, so the card keeps its height without a gap at the bottom. */
-.gift-body-roomy .gift-summary { height: 6em; -webkit-line-clamp: 4; }
-.gift-body-roomy .gift-note { display: block; height: auto; min-height: 3em; }
-.gift-body-roomy .gift-links { margin-top: auto; padding-top: 12px; }
+/* With no buttons, the picture takes their space, so the card keeps its height without a gap. */
+.gift-roomy .gift-art { flex: 1 0 auto; }
+.gift-roomy .gift-art > :first-child { position: absolute; inset: 0; }
+.gift-roomy .gift-body { flex: none; }
+.gift-roomy .gift-summary { height: auto; -webkit-line-clamp: 4; }
+.gift-roomy .gift-links { padding-top: 6px; }
 .gift-note { font-size: 0.95rem; font-weight: 600; color: var(--fir); }
 .gift-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; margin-top: auto; padding-top: 8px; }
-label.bought + .button-text { margin-left: -10px; }
+.gift-actions .button-green, .gift-actions .button-yellow { padding-inline: 16px; }
 .bought { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
-.bought-done { cursor: default; }
 .bought input { width: 22px; height: 22px; accent-color: var(--fir); margin: 0; }
 .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--berry); }
 .status-available { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .status-claimed { background: #f3d999; color: #553a05; }
 .status-purchased { background: var(--fir); color: #fff; }
+
+/* Purchased gifts: sheer wrap over the whole card. The text keeps clear of the ribbon that runs down it. */
+.gift-purchased .gift-body { padding-right: 92px; }
+/* Words sit just above the wrap, so its dots and shine never cover them. */
+.gift-purchased .gift-body > h3, .gift-purchased .gift-summary, .gift-purchased .read-more, .gift-purchased .gift-art .status { z-index: 3; }
+.gift-purchased .gift-links .shop-link { z-index: 4; }
+.sheer { --tie: 60px; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.sheer > * { position: absolute; }
+.sheer-left, .sheer-right { top: 0; bottom: 0; background: radial-gradient(circle, rgb(255 255 255 / 0.75) 1.8px, transparent 2.4px) 0 0 / 26px 26px, radial-gradient(circle, rgb(217 169 78 / 0.55) 1.5px, transparent 2.1px) 13px 13px / 26px 26px, linear-gradient(118deg, transparent 12%, rgb(255 255 255 / 0.42) 20%, transparent 29%, transparent 55%, rgb(255 255 255 / 0.32) 64%, transparent 70%), rgb(222 92 104 / 0.17); transition: transform 0.45s ease-in 0.36s, opacity 0.45s ease-in 0.36s; }
+.sheer-left { left: 0; right: var(--tie); }
+.sheer-right { right: 0; width: var(--tie); }
+.sheer-across, .sheer-down { box-shadow: 0 1px 5px rgb(60 10 10 / 0.3); transition: transform 0.34s ease-in 0.2s; }
+.sheer-across { top: 34%; left: 0; right: 0; height: 26px; margin-top: -13px; background: linear-gradient(var(--berry-deep), #cf3a46 22%, var(--berry) 60%, var(--berry-deep)); transform-origin: calc(100% - var(--tie)); }
+.sheer-down { top: 0; bottom: 0; right: var(--tie); width: 26px; margin-right: -13px; background: linear-gradient(90deg, var(--berry-deep), #cf3a46 22%, var(--berry) 60%, var(--berry-deep)); transform-origin: 50% 34%; }
+.sheer svg { top: 34%; right: var(--tie); width: 104px; margin: -34px -52px 0 0; overflow: visible; filter: drop-shadow(0 3px 4px rgb(60 10 10 / 0.35)); transition: transform 0.3s ease-in, opacity 0.12s 0.2s; }
+.gift:hover .sheer svg { transform: rotate(-4deg) scale(1.05); }
+.gift.gift-unwrapped .sheer svg { transform: translateY(30px) scale(0.2, 1.3) rotate(18deg); opacity: 0; }
+.gift-unwrapped .sheer-across { transform: scaleX(0); }
+.gift-unwrapped .sheer-down { transform: scaleY(0); }
+.gift-unwrapped .sheer-left { transform: translateX(-70%) skewX(6deg); opacity: 0; }
+.gift-unwrapped .sheer-right { transform: translateX(100%); opacity: 0; }
+.gift-fresh .sheer { animation: wrap-up 0.7s ease-out; }
+@keyframes wrap-up { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+
 .slot-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 300px; padding: 24px; border: 2px dashed #cbbd9f; border-radius: var(--radius); background: none; color: var(--muted); transition: border-color 0.2s, background 0.2s; }
 .slot-empty .santa-badge { width: 108px; height: 108px; margin-bottom: 10px; transition: transform 0.25s; }
 .slot-empty:hover .santa-badge { transform: scale(1.06) rotate(-3deg); }
